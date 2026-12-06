@@ -1,0 +1,50 @@
+======================================================================
+PART A: Batch vs Stochastic vs Mini-batch Gradient Descent
+======================================================================
+Batch (N=200)      lr=0.1   updates=   40 final MSE=0.0501  w=2.751 b=1.978
+Stochastic (1)     lr=0.02  updates= 8000 final MSE=0.0368  w=2.931 b=1.986
+Mini-batch (16)    lr=0.1   updates=  520 final MSE=0.0366  w=2.942 b=1.983
+
+Fashion-MNIST subset: train_big=6000, train_small=600, val=2000, test=2000
+
+======================================================================
+PART B: Optimizers (momentum / adaptive) with constant vs scheduled LR
+======================================================================
+sgd       lr=0.05   constant  final train loss=0.1700  val acc=0.8565  test acc=0.8495  (8.1s)
+momentum  lr=0.02   constant  final train loss=0.0804  val acc=0.8530  test acc=0.8460  (9.0s)
+nesterov  lr=0.02   constant  final train loss=0.0544  val acc=0.8625  test acc=0.8440  (10.6s)
+rmsprop   lr=0.001  constant  final train loss=0.0716  val acc=0.8620  test acc=0.8560  (8.7s)
+adam      lr=0.002  constant  final train loss=0.1232  val acc=0.8495  test acc=0.8350  (10.5s)
+sgd       lr=0.05   cosine    final train loss=0.2354  val acc=0.8620  test acc=0.8520  (6.9s)
+momentum  lr=0.02   cosine    final train loss=0.0598  val acc=0.8655  test acc=0.8555  (7.5s)
+nesterov  lr=0.02   cosine    final train loss=0.0390  val acc=0.8640  test acc=0.8480  (7.8s)
+rmsprop   lr=0.001  cosine    final train loss=0.0578  val acc=0.8660  test acc=0.8630  (8.0s)
+adam      lr=0.002  cosine    final train loss=0.0340  val acc=0.8700  test acc=0.8595  (10.1s)
+
+======================================================================
+PART C: Overfitting (large MLP on 600 training images)
+======================================================================
+train acc=1.0000  val acc=0.8055  gap=0.1945
+min val loss=0.6140 at epoch 5; final val loss=1.1014  (val loss rises while train loss -> 0 = overfitting)
+
+======================================================================
+PART D: Dropout, L2 and data augmentation (same overfit-prone setting)
+======================================================================
+baseline        train acc=1.0000  val acc=0.8120  val loss=1.1252  test acc=0.7955  gap=0.1880
+dropout 0.3     train acc=0.9983  val acc=0.7995  val loss=1.1204  test acc=0.7925  gap=0.1988
+L2 (wd=1e-3)    train acc=0.9383  val acc=0.7490  val loss=1.1371  test acc=0.7570  gap=0.1893
+augmentation    train acc=0.8800  val acc=0.7650  val loss=0.8126  test acc=0.7600  gap=0.1150
+all combined    train acc=0.8483  val acc=0.7600  val loss=0.6874  test acc=0.7685  gap=0.0883
+
+======================================================================
+PART E: Early stopping (patience=5, restore best weights)
+======================================================================
+stopped at epoch 10 (best epoch 5); test acc with early stopping=0.7815 vs no stopping (60 ep)=0.7955
+
+======================================================================
+PART F: Plain deep MLP vs Residual MLP (9 linear layers, width 128, SGD)
+======================================================================
+Plain MLP     params=233,866  final train loss=2.3015  test acc (3 seeds) mean=0.1040 +/- 0.0007
+Residual MLP  params=233,866  final train loss=0.2156  test acc (3 seeds) mean=0.8455 +/- 0.0072
+
+Done. Figures saved in: C:\Users\casinghkumar\Deep-Learning-Lab_1BF24AI160\Program1_GradientDescent_Optimizers_Regularization\outputs
