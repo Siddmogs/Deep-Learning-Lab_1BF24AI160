@@ -1,0 +1,45 @@
+======================================================================
+Program 5: NumPy RNN + BPTT, gradient check, hidden states, spoken digits
+======================================================================
+
+A. Gradient check (analytic BPTT vs centred finite differences)
+----------------------------------------------------------------------
+param      shape    max |analytic-numeric|    max rel. error
+Wxh       (5, 7)                 3.396e-11         1.556e-08
+Whh       (7, 7)                 1.948e-11         2.233e-09
+bh          (7,)                 1.137e-11         6.347e-10
+Why       (7, 4)                 1.806e-11         4.493e-09
+by          (4,)                 8.335e-12         1.621e-11
+
+Worst relative error = 1.56e-08  ->  PASS (threshold 1e-6)
+
+B. Spoken digit data: Free Spoken Digit Dataset -> MFCC sequences
+----------------------------------------------------------------------
+clips=3000  speakers=['george', 'jackson', 'lucas', 'nicolas', 'theo', 'yweweler']  features/frame=26 (13 MFCC + 13 delta)
+frames per clip: min=8 mean=21.4 max=115 (truncated to 60)
+train=2700  test=300 (official split: recording index 0-4 held out)
+
+C. Training the NumPy RNN with BPTT (Adam, global-norm clipping=5)
+----------------------------------------------------------------------
+hidden=128  parameters=21,130
+epoch  1/40 loss=1.3315 train_acc=0.7722 test_acc=0.7400 mean_grad_norm=1.445 (3s)
+epoch  4/40 loss=0.3109 train_acc=0.9119 test_acc=0.8700 mean_grad_norm=1.995 (13s)
+epoch  8/40 loss=0.1550 train_acc=0.9652 test_acc=0.9133 mean_grad_norm=2.333 (25s)
+epoch 12/40 loss=0.0889 train_acc=0.9781 test_acc=0.9000 mean_grad_norm=1.126 (37s)
+epoch 16/40 loss=0.1475 train_acc=0.9885 test_acc=0.9400 mean_grad_norm=1.856 (52s)
+epoch 20/40 loss=0.0703 train_acc=0.9767 test_acc=0.9300 mean_grad_norm=1.460 (65s)
+epoch 24/40 loss=0.0594 train_acc=0.9863 test_acc=0.9100 mean_grad_norm=1.257 (89s)
+epoch 28/40 loss=0.0403 train_acc=0.9893 test_acc=0.9233 mean_grad_norm=1.460 (118s)
+epoch 32/40 loss=0.0617 train_acc=0.9922 test_acc=0.9333 mean_grad_norm=1.389 (148s)
+epoch 36/40 loss=0.0368 train_acc=0.9963 test_acc=0.9500 mean_grad_norm=0.951 (178s)
+epoch 40/40 loss=0.0149 train_acc=0.9985 test_acc=0.9700 mean_grad_norm=0.518 (207s)
+
+Final test accuracy = 0.9700 (291/300)
+Per-digit accuracy: 0:0.97  1:1.00  2:0.97  3:0.97  4:1.00  5:0.97  6:0.93  7:1.00  8:0.97  9:0.93
+
+D. Hidden-state evolution
+----------------------------------------------------------------------
+Final hidden states: mean within-class spread=6.130, mean between-class centroid distance=11.133
+Mean |h_t| of an untrained net=0.627 vs trained net=0.854
+
+Figures and log saved to C:\Users\casinghkumar\Deep-Learning-Lab_1BF24AI160\Program5_NumPy_RNN_BPTT_SpokenDigits\outputs

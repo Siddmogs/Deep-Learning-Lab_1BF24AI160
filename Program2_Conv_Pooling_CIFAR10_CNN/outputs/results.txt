@@ -1,0 +1,118 @@
+======================================================================
+A: Hugging Face Hub - datasets, models and model cards
+======================================================================
+The Hub hosts git-based repos of three kinds: models, datasets and Spaces.
+Each repo has a README.md; for models it is the *model card* (YAML metadata + description,
+intended use, training data, evaluation, limitations, bias).
+
+Dataset repo : uoft-cs/cifar10  | downloads=237382  likes=126
+  tags       : ['task_categories:image-classification', 'license:unknown', 'size_categories:10K<n<100K']
+
+Top 5 image-classification models trained on cifar10 (by downloads):
+  - nateraw/vit-base-patch16-224-cifar10                    downloads=3161
+  - edadaltocg/resnet18_cifar10                             downloads=2188
+  - aaraki/vit-base-patch16-224-in21k-finetuned-cifar10     downloads=1444
+  - maurice-fp/SACBenchmark-train.vgg_model.CIFAR10.base    downloads=910
+  - edadaltocg/vit_base_patch16_224_in21k_ft_cifar100       downloads=783
+
+Model card of microsoft/resnet-18 -> YAML metadata: {'datasets': ['imagenet-1k'], 'license': 'apache-2.0', 'tags': ['vision', 'image-classification'], 'widget': [{'src': 'https://huggingface.co/datasets/mishig/sample_images/resolve/main/tiger.jpg', 'example_title': 'Tiger'}, {'src': 'https://huggingface.co/datasets/mishig/sample_images/resolve/main/teapot.jpg', 'example_title': 'Teapot'}, {'src': 'https://huggingface.co/datasets/mishig/sample_images/resolve/main/palace.jpg', 'example_title': 'Palace'}]}
+First lines of its card text:
+  # ResNet
+  ResNet model trained on imagenet-1k. It was introduced in the paper [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385) and first released in [this repository](https://github.com/KaimingHe/deep-residual-networks). 
+  Disclaimer: The team releasing ResNet did not write a model card for this model so this model card has been written by the Hugging Face team.
+  ## Model description
+  ResNet introduced residual connections, they allow to train networks with an unseen number of layers (up to 1000). ResNet won the 2015 ILSVRC & COCO competition, one important milestone in deep computer vision.
+  ![model image](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/resnet_architecture.png)
+
+======================================================================
+B: Loading CIFAR-10 through datasets.load_dataset('uoft-cs/cifar10')
+======================================================================
+DatasetDict({
+    train: Dataset({
+        features: ['img', 'label'],
+        num_rows: 50000
+    })
+    test: Dataset({
+        features: ['img', 'label'],
+        num_rows: 10000
+    })
+})
+Features: {'img': Image(mode=None, decode=True), 'label': ClassLabel(names=['airplane', 'automobile', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck'])}
+Classes: airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck
+Using subset: train=(20000, 32, 32, 3), test=(5000, 32, 32, 3)
+
+======================================================================
+C: Convolution and max-pooling from scratch (NumPy)
+======================================================================
+conv2d stride=1 pad=0: out shape (30, 30), max |NumPy - PyTorch| = 2.86e-06
+conv2d stride=1 pad=1: out shape (32, 32), max |NumPy - PyTorch| = 2.86e-06
+conv2d stride=2 pad=1: out shape (16, 16), max |NumPy - PyTorch| = 1.91e-06
+conv2d stride=3 pad=2: out shape (12, 12), max |NumPy - PyTorch| = 1.91e-06
+maxpool2d 2x2/2: out shape (16, 16), max |NumPy - PyTorch| = 0.00e+00
+
+======================================================================
+D: Kernel size, stride, padding  -  out = floor((N + 2P - K)/S) + 1
+======================================================================
+  K   S   P | output size (input 32x32)
+  3   1   0 | 30x30
+  3   1   1 | 32x32
+  3   1   2 | 34x34
+  3   2   0 | 15x15
+  3   2   1 | 16x16
+  3   2   2 | 17x17
+  5   1   0 | 28x28
+  5   1   1 | 30x30
+  5   1   2 | 32x32
+  5   2   0 | 14x14
+  5   2   1 | 15x15
+  5   2   2 | 16x16
+  7   1   0 | 26x26
+  7   1   1 | 28x28
+  7   1   2 | 30x30
+  7   2   0 | 13x13
+  7   2   1 | 14x14
+  7   2   2 | 15x15
+(all sizes verified by running the NumPy conv2d)
+'same' padding for stride 1 requires P=(K-1)/2: K=3->1, K=5->2, K=7->3.
+
+======================================================================
+E: Basic CNN for CIFAR-10
+======================================================================
+CNN(
+  (c1): Conv2d(3, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (c2): Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (c3): Conv2d(64, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (pool): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+  (fc1): Linear(in_features=2048, out_features=128, bias=True)
+  (fc2): Linear(in_features=128, out_features=10, bias=True)
+  (drop): Dropout(p=0.3, inplace=False)
+)
+Trainable parameters: 356,810
+epoch  1/12  train loss=1.7510 acc=0.3572 | test loss=1.4516 acc=0.4704  (38s)
+epoch  2/12  train loss=1.3940 acc=0.4941 | test loss=1.2217 acc=0.5620  (73s)
+epoch  3/12  train loss=1.2333 acc=0.5572 | test loss=1.1347 acc=0.5968  (105s)
+epoch  4/12  train loss=1.1207 acc=0.5989 | test loss=1.1118 acc=0.6060  (139s)
+epoch  5/12  train loss=1.0314 acc=0.6395 | test loss=1.0122 acc=0.6440  (175s)
+epoch  6/12  train loss=0.9543 acc=0.6619 | test loss=0.9195 acc=0.6804  (210s)
+epoch  7/12  train loss=0.8917 acc=0.6857 | test loss=0.8910 acc=0.6836  (246s)
+epoch  8/12  train loss=0.8457 acc=0.7044 | test loss=0.9047 acc=0.6816  (283s)
+epoch  9/12  train loss=0.8046 acc=0.7161 | test loss=0.8360 acc=0.7076  (321s)
+epoch 10/12  train loss=0.7576 acc=0.7326 | test loss=0.8410 acc=0.6978  (370s)
+epoch 11/12  train loss=0.7157 acc=0.7482 | test loss=0.8445 acc=0.7034  (430s)
+epoch 12/12  train loss=0.6780 acc=0.7560 | test loss=0.8182 acc=0.7196  (485s)
+
+Final test accuracy (5000 test images): 0.7196
+Per-class accuracy:
+  airplane    0.763
+  automobile  0.884
+  bird        0.610
+  cat         0.525
+  deer        0.636
+  dog         0.567
+  frog        0.848
+  horse       0.765
+  ship        0.880
+  truck       0.709
+
+Model card written to outputs/MODEL_CARD.md
+Done.

@@ -1,0 +1,75 @@
+======================================================================
+Program 6: SimpleRNN vs LSTM vs GRU; gradients; sentiment with masking
+======================================================================
+
+A. Synthetic memory task: recall the first symbol after T distractor steps
+----------------------------------------------------------------------
+chance accuracy = 0.20; 2500 Adam steps (lr 1e-2), batch 32, hidden 64, grad-clip 5
+  T= 10 SimpleRNN  params= 5,061 final_loss=0.002 test_acc=1.000 (46s)
+  T= 10 LSTM       params=19,269 final_loss=0.000 test_acc=1.000 (40s)
+  T= 10 GRU        params=14,533 final_loss=0.000 test_acc=1.000 (86s)
+  T= 30 SimpleRNN  params= 5,061 final_loss=0.101 test_acc=0.892 (114s)
+  T= 30 LSTM       params=19,269 final_loss=0.986 test_acc=0.400 (85s)
+  T= 30 GRU        params=14,533 final_loss=0.000 test_acc=1.000 (195s)
+  T= 60 SimpleRNN  params= 5,061 final_loss=1.616 test_acc=0.243 (207s)
+  T= 60 LSTM       params=19,269 final_loss=1.607 test_acc=0.192 (138s)
+  T= 60 GRU        params=14,533 final_loss=0.000 test_acc=1.000 (387s)
+  T=100 SimpleRNN  params= 5,061 final_loss=1.159 test_acc=0.385 (147s)
+  T=100 LSTM       params=19,269 final_loss=1.604 test_acc=0.198 (47s)
+  T=100 GRU        params=14,533 final_loss=0.000 test_acc=1.000 (181s)
+
+Accuracy         T=10     T=30     T=60    T=100
+SimpleRNN       1.000    0.892    0.243    0.385
+LSTM            1.000    0.400    0.192    0.198
+GRU             1.000    1.000    1.000    1.000
+
+B. Vanishing / exploding gradients: ||dL/dh_t|| back through time (T=100, at initialisation)
+----------------------------------------------------------------------
+model                                  |g| at t=T   |g| at t=0   ratio t0/tT
+SimpleRNN tanh, rho(Whh)=0.5            4.202e-03    1.378e-33     3.279e-31
+SimpleRNN tanh, rho(Whh)=1.0            4.185e-03    2.380e-05     5.687e-03
+SimpleRNN tanh, rho(Whh)=1.5            4.250e-03    4.496e+00     1.058e+03
+SimpleRNN tanh, rho(Whh)=3.0            4.237e-03    5.370e+10     1.267e+13
+SimpleRNN relu, rho(Whh)=2.0            5.776e-03    1.971e+09     3.412e+11
+LSTM (default init)                     4.059e-03    3.308e-23     8.150e-21
+GRU (default init)                      3.816e-03    2.535e-22     6.642e-20
+
+C. Gradient clipping on an exploding-gradient RNN (ReLU, rho(Whh)=2.0, T=40, SGD lr=0.05)
+----------------------------------------------------------------------
+  no clipping    : steps run=2  max grad-norm=1.037e+04  last finite loss=78.52  diverged=yes
+  clip norm=1.0  : steps run=400  max grad-norm=1.037e+04  last finite loss=1.395  diverged=no
+  clip norm=5.0  : steps run=400  max grad-norm=1.037e+04  last finite loss=1.662  diverged=no
+
+D. Sentiment classification (IMDB): stacked / bidirectional recurrent layers with masking
+----------------------------------------------------------------------
+train=12000 test=5000 vocab=20000 max_len=200  mean length=160  padded fraction=0.20
+  SimpleRNN 1-layer (masked)         params=1,288,450 acc/epoch=[np.float64(0.58), np.float64(0.595), np.float64(0.68)] time=95s
+  LSTM 1-layer (masked)              params=1,313,410 acc/epoch=[np.float64(0.509), np.float64(0.712), np.float64(0.662)] time=508s
+  GRU 1-layer (masked)               params=1,305,090 acc/epoch=[np.float64(0.669), np.float64(0.753), np.float64(0.806)] time=382s
+  LSTM 2-layer stacked (masked)      params=1,346,690 acc/epoch=[np.float64(0.673), np.float64(0.693), np.float64(0.786)] time=1007s
+  GRU 2-layer stacked (masked)       params=1,330,050 acc/epoch=[np.float64(0.613), np.float64(0.746), np.float64(0.798)] time=760s
+  BiLSTM 1-layer (masked)            params=1,346,818 acc/epoch=[np.float64(0.685), np.float64(0.677), np.float64(0.75)] time=1018s
+  BiGRU 1-layer (masked)             params=1,330,178 acc/epoch=[np.float64(0.722), np.float64(0.814), np.float64(0.834)] time=757s
+  BiLSTM 2-layer (masked)            params=1,446,146 acc/epoch=[np.float64(0.682), np.float64(0.73), np.float64(0.774)] time=2000s
+  BiLSTM 1-layer (NO masking)        params=1,346,818 acc/epoch=[np.float64(0.617), np.float64(0.687), np.float64(0.689)] time=180s
+  LSTM 1-layer (NO masking)          params=1,313,410 acc/epoch=[np.float64(0.528), np.float64(0.523), np.float64(0.535)] time=88s
+
+Summary
+Model                                 Params  Time(s)  Final acc  Best acc
+--------------------------------------------------------------------------
+SimpleRNN 1-layer (masked)         1,288,450       95     0.6804    0.6804
+LSTM 1-layer (masked)              1,313,410      508     0.6620    0.7122
+GRU 1-layer (masked)               1,305,090      382     0.8062    0.8062
+LSTM 2-layer stacked (masked)      1,346,690     1007     0.7864    0.7864
+GRU 2-layer stacked (masked)       1,330,050      760     0.7976    0.7976
+BiLSTM 1-layer (masked)            1,346,818     1018     0.7502    0.7502
+BiGRU 1-layer (masked)             1,330,178      757     0.8344    0.8344
+BiLSTM 2-layer (masked)            1,446,146     2000     0.7740    0.7740
+BiLSTM 1-layer (NO masking)        1,346,818      180     0.6894    0.6894
+LSTM 1-layer (NO masking)          1,313,410       88     0.5350    0.5350
+
+Masking effect:
+  LSTM  : masked 0.6620 vs unmasked 0.5350
+  BiLSTM: masked 0.7502 vs unmasked 0.6894
+
+Figures and log saved to C:\Users\casinghkumar\Deep-Learning-Lab_1BF24AI160\Program6_RNN_LSTM_GRU_Memory_Sentiment\outputs

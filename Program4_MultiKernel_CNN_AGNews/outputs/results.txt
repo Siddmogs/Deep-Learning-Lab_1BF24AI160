@@ -1,0 +1,62 @@
+======================================================================
+Program 4: Multi-kernel 1D CNN vs mean-pooled embedding on AG News
+======================================================================
+train=114000  val=6000  test=7600  classes=['World', 'Sports', 'Business', 'Sci/Tech']
+vocab size=30000  max_words=48  max_chars/word=12
+
+Example spelling corruption (p=0.3):
+  clean : Fears for T N pension after talks Unions representing workers at Turner   Newall say they are 'disappointed' a
+  noisy : Fears for T N pension after talks Unions representing worers at Truner Newall say hey are 'disappointed' after
+
+----------------------------------------------------------------------
+MeanEmbed (baseline): parameters=3,000,404
+  [MeanEmbed (baseline)] epoch 1/4 loss=0.6416 val_acc=0.9003 (24s)
+  [MeanEmbed (baseline)] epoch 2/4 loss=0.2771 val_acc=0.9120 (46s)
+  [MeanEmbed (baseline)] epoch 3/4 loss=0.2207 val_acc=0.9152 (69s)
+  [MeanEmbed (baseline)] epoch 4/4 loss=0.1870 val_acc=0.9168 (91s)
+MeanEmbed (baseline): train_time=91s  noise0.0=0.9139  noise0.1=0.9089  noise0.2=0.9030  noise0.3=0.8929  noise0.4=0.8700
+
+----------------------------------------------------------------------
+CNN k=3 only: parameters=3,039,044
+  [CNN k=3 only] epoch 1/4 loss=0.7211 val_acc=0.8860 (71s)
+  [CNN k=3 only] epoch 2/4 loss=0.3597 val_acc=0.9032 (113s)
+  [CNN k=3 only] epoch 3/4 loss=0.2803 val_acc=0.9138 (158s)
+  [CNN k=3 only] epoch 4/4 loss=0.2368 val_acc=0.9123 (204s)
+CNN k=3 only: train_time=204s  noise0.0=0.9063  noise0.1=0.9003  noise0.2=0.8975  noise0.3=0.8824  noise0.4=0.8725
+
+----------------------------------------------------------------------
+CNN k=2,3,4,5: parameters=3,181,764
+  [CNN k=2,3,4,5] epoch 1/4 loss=0.6228 val_acc=0.8910 (145s)
+  [CNN k=2,3,4,5] epoch 2/4 loss=0.3275 val_acc=0.9057 (293s)
+  [CNN k=2,3,4,5] epoch 3/4 loss=0.2540 val_acc=0.9105 (448s)
+  [CNN k=2,3,4,5] epoch 4/4 loss=0.2046 val_acc=0.9090 (584s)
+CNN k=2,3,4,5: train_time=584s  noise0.0=0.9075  noise0.1=0.8988  noise0.2=0.8858  noise0.3=0.8738  noise0.4=0.8564
+
+----------------------------------------------------------------------
+CNN k=2,3,4,5 + char fusion: parameters=3,270,740
+  [CNN k=2,3,4,5 + char fusion] epoch 1/4 loss=0.5588 val_acc=0.8948 (272s)
+  [CNN k=2,3,4,5 + char fusion] epoch 2/4 loss=0.2971 val_acc=0.9120 (597s)
+  [CNN k=2,3,4,5 + char fusion] epoch 3/4 loss=0.2309 val_acc=0.9158 (952s)
+  [CNN k=2,3,4,5 + char fusion] epoch 4/4 loss=0.1875 val_acc=0.9092 (1337s)
+CNN k=2,3,4,5 + char fusion: train_time=1337s  noise0.0=0.9117  noise0.1=0.9037  noise0.2=0.8966  noise0.3=0.8830  noise0.4=0.8712
+
+======================================================================
+Summary / Ablation (test accuracy on AG News, 7600 samples)
+======================================================================
+Model                               Params  Time(s)  noise 0.0  noise 0.1  noise 0.2  noise 0.3  noise 0.4
+----------------------------------------------------------------------------------------------------------
+MeanEmbed (baseline)             3,000,404       91     0.9139     0.9089     0.9030     0.8929     0.8700
+CNN k=3 only                     3,039,044      204     0.9063     0.9003     0.8975     0.8824     0.8725
+CNN k=2,3,4,5                    3,181,764      584     0.9075     0.8988     0.8858     0.8738     0.8564
+CNN k=2,3,4,5 + char fusion      3,270,740     1337     0.9117     0.9037     0.8966     0.8830     0.8712
+
+Ablation reading:
+  Multi-kernel vs single kernel (clean)      : +0.12 pts
+  CNN vs mean-pooled baseline (clean)         : -0.64 pts
+  Char fusion vs word-only CNN (clean)        : +0.42 pts
+  Char fusion vs word-only CNN (noise 0.1)     : +0.49 pts
+  Char fusion vs word-only CNN (noise 0.2)     : +1.08 pts
+  Char fusion vs word-only CNN (noise 0.3)     : +0.92 pts
+  Char fusion vs word-only CNN (noise 0.4)     : +1.47 pts
+
+Figures and log saved to C:\Users\casinghkumar\Deep-Learning-Lab_1BF24AI160\Program4_MultiKernel_CNN_AGNews\outputs
